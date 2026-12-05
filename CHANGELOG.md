@@ -2,6 +2,7 @@
 
 ## 1.5.1
 
+- Updated Linux installers include VSR, interpolation, and Auto HDR. Fresh Linux installs leave interpolation and Auto HDR off; setup flags can enable either feature while preserving other saved settings.
 - Fix repeated frames during adaptive interpolation, including playback with upscaling and Auto HDR enabled together. Disable automatic shot detection that could return a moving anchor instead of an interpolated frame.
 - Add an optional NVIDIA hardware check for SDR and HDR interpolation. Keep the source frame rate and existing processing settings.
 - Interpolation may show brief artifacts at scene changes. Full-length playback remains untested.

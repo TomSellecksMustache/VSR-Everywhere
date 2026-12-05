@@ -1,0 +1,218 @@
+{
+  "format": "Ultra HDR JPEG",
+  "encoder": "Google libultrahdr 2.0.2",
+  "gain_map_metadata": [
+    "ISO 21496-1",
+    "XMP"
+  ],
+  "panels": [
+    "Original upscaling (Lanczos)",
+    "VSR upscaling",
+    "VSR + HDR"
+  ],
+  "source_frame_indices": [
+    16,
+    40
+  ],
+  "processing": [
+    5120,
+    2880
+  ],
+  "delivery": [
+    3840,
+    2160
+  ],
+  "vsr_quality": "ULTRA",
+  "vsr_strength": 1,
+  "nvenc": {
+    "video_mbps": 60,
+    "preset": "p7",
+    "tune": "hq",
+    "lookahead": 12,
+    "cq": 1,
+    "spatial_aq": true,
+    "temporal_aq": false
+  },
+  "interpolation": false,
+  "hdr_third_panel_only": true,
+  "sdr_reference_white_nits": 203,
+  "truehdr_target_nits": 1000,
+  "hdr_color": "BT.2020 linear light reconstructed from 10-bit BT.2020/PQ video",
+  "sdr_fallback": "sRGB; HDR panel uses Mobius tone mapping",
+  "jpeg_quality": 97,
+  "gain_map_quality": 97,
+  "gain_map_downsample_factor": 1,
+  "detail_crop_per_panel": [
+    1280,
+    960
+  ],
+  "overview_per_panel": [
+    1280,
+    720
+  ],
+  "header_height": 96,
+  "verification": "All encoded videos retained 48 frames. Each JPEG was decoded to linear HDR and compared against its original HDR rendition; luminance errors are per RGB component. Physical display rendering depends on viewer and display.",
+  "images": [
+    {
+      "file": "doctor-who-scene-1-overview-hdr.jpg",
+      "width": 3840,
+      "height": 816,
+      "bytes": 3205962,
+      "mean_roundtrip_error_nits": 0.36901506781578064,
+      "p99_roundtrip_error_nits": 4.621206283569336,
+      "peak_hdr_rgb_component_nits": 1028.572265625,
+      "sha256": "afbf2f23985d6248486c6313e9d5a561ce4b4ba51335854f1f2d182b66b4e145"
+    },
+    {
+      "file": "doctor-who-scene-1-detail-hdr.jpg",
+      "width": 3840,
+      "height": 1056,
+      "bytes": 2950058,
+      "mean_roundtrip_error_nits": 0.25452354550361633,
+      "p99_roundtrip_error_nits": 2.894258499145508,
+      "peak_hdr_rgb_component_nits": 1042.13427734375,
+      "sha256": "4597a7f01832e4b22666b39aef5fb1e0e1c7eff829e5f43749e3c2847510a8da"
+    },
+    {
+      "file": "doctor-who-scene-2-overview-hdr.jpg",
+      "width": 3840,
+      "height": 816,
+      "bytes": 2029581,
+      "mean_roundtrip_error_nits": 0.2531704008579254,
+      "p99_roundtrip_error_nits": 2.2173399925231934,
+      "peak_hdr_rgb_component_nits": 1023.0712280273438,
+      "sha256": "6faad745cd53c068eb4e4d0f2b9ae163a93d1b7f61c49aee5de5ef6ae90b5c5f"
+    },
+    {
+      "file": "doctor-who-scene-2-detail-hdr.jpg",
+      "width": 3840,
+      "height": 1056,
+      "bytes": 1365003,
+      "mean_roundtrip_error_nits": 0.3206709027290344,
+      "p99_roundtrip_error_nits": 1.5063151121139526,
+      "peak_hdr_rgb_component_nits": 766.2249145507812,
+      "sha256": "95fd9bdca78132b67e5b9770b288b9644264a4276319f4d218f8638f917da4d3"
+    },
+    {
+      "file": "futurama-scene-1-overview-hdr.jpg",
+      "width": 3840,
+      "height": 816,
+      "bytes": 2257393,
+      "mean_roundtrip_error_nits": 0.28623393177986145,
+      "p99_roundtrip_error_nits": 3.245683431625366,
+      "peak_hdr_rgb_component_nits": 768.6142578125,
+      "sha256": "ddb154135fa25d3256997bef193408e73c24d3d26d2ad0a9b9976c90cdf32501"
+    },
+    {
+      "file": "futurama-scene-1-detail-hdr.jpg",
+      "width": 3840,
+      "height": 1056,
+      "bytes": 3527069,
+      "mean_roundtrip_error_nits": 0.36043664813041687,
+      "p99_roundtrip_error_nits": 3.4147167205810547,
+      "peak_hdr_rgb_component_nits": 821.920166015625,
+      "sha256": "0c39b54e81ebac3636e6a8df1fd892265d83ecbc49b08eafe7a631ba0c7e39cc"
+    },
+    {
+      "file": "futurama-scene-2-overview-hdr.jpg",
+      "width": 3840,
+      "height": 816,
+      "bytes": 1772076,
+      "mean_roundtrip_error_nits": 0.19191062450408936,
+      "p99_roundtrip_error_nits": 1.6996172666549683,
+      "peak_hdr_rgb_component_nits": 1008.1602783203125,
+      "sha256": "9887fdb725327308e3c3cf5c286f9fbb6be52dee2512fb8c63944935f504c219"
+    },
+    {
+      "file": "futurama-scene-2-detail-hdr.jpg",
+      "width": 3840,
+      "height": 1056,
+      "bytes": 3080994,
+      "mean_roundtrip_error_nits": 0.3075759708881378,
+      "p99_roundtrip_error_nits": 3.327138900756836,
+      "peak_hdr_rgb_component_nits": 1012.6691284179688,
+      "sha256": "230ba044ad5b44fd5f10844ba8c025d519128f0963459b9442780a6475a02677"
+    },
+    {
+      "file": "venture-bros-scene-1-overview-hdr.jpg",
+      "width": 3840,
+      "height": 816,
+      "bytes": 1253353,
+      "mean_roundtrip_error_nits": 0.5061012506484985,
+      "p99_roundtrip_error_nits": 3.7816052436828613,
+      "peak_hdr_rgb_component_nits": 1002.221923828125,
+      "sha256": "9d675b49e5733776eadb7ce58af82576f7e8cb54ea0126e8007cb970c9f8d37f"
+    },
+    {
+      "file": "venture-bros-scene-1-detail-hdr.jpg",
+      "width": 3840,
+      "height": 1056,
+      "bytes": 1559632,
+      "mean_roundtrip_error_nits": 0.38746777176856995,
+      "p99_roundtrip_error_nits": 2.247114658355713,
+      "peak_hdr_rgb_component_nits": 998.4852905273438,
+      "sha256": "a6bdcab4d7d3cb98cd77a670e493d6e4518d51a10ae0382ca39ab12156a920fd"
+    },
+    {
+      "file": "venture-bros-scene-2-overview-hdr.jpg",
+      "width": 3840,
+      "height": 816,
+      "bytes": 1477952,
+      "mean_roundtrip_error_nits": 0.3506159484386444,
+      "p99_roundtrip_error_nits": 3.707343101501465,
+      "peak_hdr_rgb_component_nits": 995.5450439453125,
+      "sha256": "d4e27cd3c3ad03c0fd0c3679d3f4c1641d55edea90b7a5478f3fbd615009778a"
+    },
+    {
+      "file": "venture-bros-scene-2-detail-hdr.jpg",
+      "width": 3840,
+      "height": 1056,
+      "bytes": 1694812,
+      "mean_roundtrip_error_nits": 0.2539947032928467,
+      "p99_roundtrip_error_nits": 2.842519998550415,
+      "peak_hdr_rgb_component_nits": 326.0789794921875,
+      "sha256": "9492aef61818eb6b7edd0539db69ccb533dc1990df30816cc5690751325ee477"
+    },
+    {
+      "file": "xena-scene-1-overview-hdr.jpg",
+      "width": 3840,
+      "height": 816,
+      "bytes": 2161019,
+      "mean_roundtrip_error_nits": 0.16275306046009064,
+      "p99_roundtrip_error_nits": 1.3453818559646606,
+      "peak_hdr_rgb_component_nits": 175.60809326171875,
+      "sha256": "c5b1b79fa13b2168b842e374ef3ee9fd4fd3fc2809fc58a44a8394ab58bfe016"
+    },
+    {
+      "file": "xena-scene-1-detail-hdr.jpg",
+      "width": 3840,
+      "height": 1056,
+      "bytes": 1752306,
+      "mean_roundtrip_error_nits": 0.17564290761947632,
+      "p99_roundtrip_error_nits": 1.0447460412979126,
+      "peak_hdr_rgb_component_nits": 130.9514923095703,
+      "sha256": "10d741f49c132e03c6c5969883f89a2b32f550364f5f1d323e95fb6bcad20998"
+    },
+    {
+      "file": "xena-scene-2-overview-hdr.jpg",
+      "width": 3840,
+      "height": 816,
+      "bytes": 3100565,
+      "mean_roundtrip_error_nits": 0.11616691946983337,
+      "p99_roundtrip_error_nits": 0.9734742045402527,
+      "peak_hdr_rgb_component_nits": 192.8389129638672,
+      "sha256": "cc338d7368563d112aaaf9d8a3d9c77f9eb8b69d130ded0c1a2c58f77cf9a544"
+    },
+    {
+      "file": "xena-scene-2-detail-hdr.jpg",
+      "width": 3840,
+      "height": 1056,
+      "bytes": 2786819,
+      "mean_roundtrip_error_nits": 0.14598660171031952,
+      "p99_roundtrip_error_nits": 0.9061040878295898,
+      "peak_hdr_rgb_component_nits": 126.47880554199219,
+      "sha256": "5485b0b43e04688336c2453458299711d603130ceb81cdbc3abdf4fa791defaf"
+    }
+  ],
+  "verification_color_space": "BT.2020 linear light; decoded HDR pixels are converted from the decoder output gamut before comparison"
+}

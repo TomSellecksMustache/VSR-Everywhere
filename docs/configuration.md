@@ -29,7 +29,7 @@ For 5K processing and 4K playback, choose those two presets. A larger processing
 | --- | --- |
 | VSR | Turns NVIDIA VSR on or off independently of the other features. |
 | VSR quality and strength | Controls the upscaling profile and enhancement strength. Start with Streaming Medium and 0.75. |
-| Interpolation | Adjusts how often enhancement runs and fills the frames between. Output keeps the source frame rate. Enabled by default on Windows. |
+| Interpolation | Available on Windows and Linux with supported frame-generation hardware. Adjusts how often enhancement runs and fills the frames between, keeping the source frame rate. On by default on Windows; off on fresh Linux installs. |
 | Auto HDR | NVIDIA TrueHDR conversion for eligible SDR input and compatible HDR10 players. Off by default. |
 
 [How these features work and their limits](enhancements.md)

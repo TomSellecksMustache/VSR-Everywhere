@@ -29,7 +29,7 @@ For upgrades, choose the same runtime folder. Existing compatible settings and d
 
 ## Advanced deployments from source
 
-The [source package](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/download/v1.5.1/VSR-Everywhere-1.5.1-Source.zip) includes the build scripts. [Build the Windows packages](docs/development.md#windows-build) to generate a matching Windows ZIP and `Install-VSREverywhere.ps1`. Keep both generated files in one folder, leave the ZIP intact, then run:
+The [source archive](https://github.com/TomSellecksMustache/VSR-Everywhere/archive/refs/tags/v1.5.1.zip) includes the build scripts. [Build the Windows packages](docs/development.md#windows-build) to generate a matching Windows ZIP and `Install-VSREverywhere.ps1`. Keep both generated files in one folder, leave the ZIP intact, then run:
 
 ```powershell
 powershell.exe -NoProfile -Sta -ExecutionPolicy Bypass -File .\Install-VSREverywhere.ps1

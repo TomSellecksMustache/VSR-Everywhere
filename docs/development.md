@@ -11,7 +11,7 @@
 | `tools/` | Package builders and comparison tools. |
 | `dist/` | Generated release files, excluded from Git. |
 
-The direct path is decode/upload, VSR, resize/color conversion, optional HDR/interpolation, NVENC, then HLS with AAC audio. Linux omits the Windows enhancement stages. Lookahead above 0 uses FFmpeg encoding with frame transfers through RAM. Compressed HLS segments use the shared RAM cache or disk fallback.
+The direct path is decode/upload, VSR, resize/color conversion, optional HDR/interpolation, NVENC, then HLS with AAC audio. VSR, interpolation, and Auto HDR are available on Windows and Linux with a compatible NVIDIA runtime and GPU. Lookahead above 0 uses FFmpeg encoding with frame transfers through RAM. Compressed HLS segments use the shared RAM cache or disk fallback.
 
 ## Windows build
 

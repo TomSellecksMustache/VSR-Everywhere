@@ -2,7 +2,7 @@
 
 **Server-side AI video upscaling and optional Auto HDR for Jellyfin.**
 
-VSR Everywhere uses NVIDIA RTX Video Super Resolution (VSR) on your media server and streams enhanced video to compatible Jellyfin players. Your original media files stay unchanged, and the player does not need its own AI upscaler.
+VSR Everywhere uses NVIDIA RTX Video Super Resolution (VSR) on your media server and streams enhanced video to compatible Jellyfin players. VSR, interpolation, and Auto HDR are available on Windows and Linux. Your original media files stay unchanged, and the player does not need its own AI upscaler.
 
 [**Download the Windows installer — 1.5.1**](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/download/v1.5.1/VSR-Everywhere-1.5.1-Setup.exe) · [All downloads](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/tag/v1.5.1)
 
@@ -13,7 +13,7 @@ VSR Everywhere uses NVIDIA RTX Video Super Resolution (VSR) on your media server
 ## Video upscaling and playback features
 
 - Upscales eligible SDR video with NVIDIA RTX VSR on the server's GPU.
-- Converts eligible SDR input to 10-bit HDR10 with NVIDIA TrueHDR on Windows for compatible HDR10 players.
+- Converts eligible SDR input to 10-bit HDR10 with NVIDIA TrueHDR for compatible HDR10 players.
 - Lets you choose processing and stream resolutions separately, from 1080p to 8K.
 - Crops stable black bars from the stream and fits output to the picture's aspect ratio.
 - Uses interpolation to help processing keep up. The delivered frame rate still matches the source.
@@ -38,7 +38,7 @@ VSR Everywhere uses NVIDIA RTX Video Super Resolution (VSR) on your media server
 - It does not turn a low-quality source into a perfect one. Strong settings can change texture or introduce artifacts.
 - It does not guarantee real-time playback at every resolution or on every GPU.
 - Auto HDR is off by default and requires an explicit HDR10 capability declaration. Unknown capabilities retain SDR. [Auto HDR settings and behavior](docs/enhancements.md#auto-hdr).
-- Linux has plain VSR. Auto HDR and interpolation are Windows features.
+- VSR, interpolation, and Auto HDR work on both Windows and Linux with compatible NVIDIA hardware. Interpolation requires Ada/Blackwell hardware, such as RTX 40/50 series; Linux also supports Hopper. HDR output requires an HDR10 player and display.
 
 ## Install on Windows or Linux
 
@@ -56,17 +56,19 @@ Concurrent GPU workloads can reduce processing speed. Seeking to uncached video 
 
 ## Original vs NVIDIA VSR
 
-**Original (Lanczos) / VSR**, using the same source frame and crop on each side.
+**Original upscaling (Lanczos) / VSR upscaling / VSR + HDR**, using the same source frame and crop in all three panels.
+
+These are **real HDR gain-map JPEGs**, made from the plugin's encoded output. An HDR-capable browser and display can show the HDR panel's extended range; other viewers show an SDR fallback. Open the original image for full-size inspection. The fallback cannot demonstrate HDR peak brightness.
 
 ### Animation
 
-![The Venture Bros. animation: original Lanczos frame beside NVIDIA VSR at 5K processing and 4K output](docs/assets/comparisons/venture-bros-scene-1-detail.webp)
+![The Venture Bros. animation: Original upscaling, VSR upscaling, and VSR plus HDR; genuine HDR JPEG with an SDR fallback](docs/assets/comparisons/venture-bros-scene-1-detail-hdr.jpg)
 
 ### Live action
 
-![Doctor Who live action: original Lanczos frame beside NVIDIA VSR at 5K processing and 4K output](docs/assets/comparisons/doctor-who-scene-2-detail.webp)
+![Doctor Who live action: Original upscaling, VSR upscaling, and VSR plus HDR; genuine HDR JPEG with an SDR fallback](docs/assets/comparisons/doctor-who-scene-2-detail-hdr.jpg)
 
-These use ULTRA, strength 1, 5K processing, and 4K output. HDR and interpolation are off. Open the images to see the full-size crops.
+These use ULTRA, strength 1, 5K processing, and 4K output. Interpolation is off to keep the source-frame comparison exact. Auto HDR is enabled only for the third panel. The first two panels remain SDR, with the same reference white in the HDR image.
 
 [All eight comparisons and how they were made](docs/comparisons.md)
 
@@ -82,7 +84,7 @@ No. NVIDIA processing runs on the Jellyfin server. The player needs to decode th
 
 ### How do I enable Auto HDR?
 
-On a compatible Windows server, enable **NVIDIA Auto HDR (HDR10 players)** in the plugin's Advanced settings, then start a new playback session. Auto HDR stays off by default. [Auto HDR setup and behavior](docs/enhancements.md#auto-hdr).
+On a compatible Windows or Linux server, enable **NVIDIA Auto HDR (HDR10 players)** in the plugin's Advanced settings, then start a new playback session. Auto HDR stays off by default. [Auto HDR setup and behavior](docs/enhancements.md#auto-hdr).
 
 ### Does it re-encode or modify my media library?
 
