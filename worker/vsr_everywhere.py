@@ -259,6 +259,8 @@ def run(args: argparse.Namespace, retained=None, initialize_only=False, control=
     from nvvfx import VideoSuperRes
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA unavailable in PyTorch; NVIDIA driver/torch install required")
+    from vsr_enhancements import validate_hardware
+    validate_hardware(args, torch.cuda)
     if args.probe:
         print(json.dumps({"cuda": True, "gpu": torch.cuda.get_device_name(0),
                           "vfx": "importable", "quality": args.quality,

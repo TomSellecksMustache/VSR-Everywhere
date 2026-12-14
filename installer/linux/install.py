@@ -33,7 +33,8 @@ def failure_message(error):
     return text
 
 
-DEFAULTS = dict(Backend='nvidia', Enabled='true', EnableVsr='true', EnableAllDevices='true', VideoMbps='20',
+DEFAULTS = dict(Backend='nvidia', Enabled='true', EnableVsr='true', EnableAutoHdr='false',
+    EnableFrameInterpolation='false', EnableAllDevices='true', VideoMbps='20',
     VsrQuality='HIGH', VsrStrength='0.75', NvencPreset='p4', NvencTune='default',
     NvencLookahead='0', NvencSpatialAq='false', NvencTemporalAq='false', NvencCq='0',
     SegmentType='mpegts', MaxSessions='1', SessionMinutes='180', CacheMode='memory',
@@ -88,8 +89,14 @@ def verify_payload(payload):
 def discover(args):
     properties = dict(line.split('=', 1) for line in run(['systemctl', 'show', args.service,
         '--property=User,Group,MainPID,ActiveState,LoadState']).splitlines() if '=' in line)
+    if properties.get('LoadState') == 'not-found':
+        raise RuntimeError(f'Jellyfin service {args.service} was not found. This installer adds the VSR plugin to an existing '
+                           'native Jellyfin systemd installation; it does not install Jellyfin. Install Jellyfin and complete '
+                           'its web setup first (https://jellyfin.org/docs/general/installation/linux/). '
+                           'For a custom unit, rerun with --service YOUR-UNIT.service.')
     if properties.get('ActiveState') != 'active' or properties.get('LoadState') != 'loaded':
-        raise RuntimeError('Start the initialized Jellyfin service before running setup.')
+        raise RuntimeError(f'Jellyfin service {args.service} is not running. Start it with '
+                           f'sudo systemctl start {args.service}, complete the web setup, then rerun this installer.')
     pid = int(properties.get('MainPID', '0'))
     if pid <= 0:
         raise RuntimeError('Jellyfin has no active service process.')
@@ -127,7 +134,7 @@ def as_user(user, command, cwd, environment):
                extra_groups=os.getgrouplist(user.pw_name, user.pw_gid), timeout=600)
 
 
-def configuration(existing, python, ffmpeg, ffprobe, cache):
+def configuration(existing, python, ffmpeg, ffprobe, cache, *, auto_hdr=None, frame_interpolation=None):
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
     root = ET.fromstring(existing, parser=parser) if existing else ET.Element('PluginConfiguration')
     if root.tag != 'PluginConfiguration':
@@ -141,9 +148,26 @@ def configuration(existing, python, ffmpeg, ffprobe, cache):
         if node is None:
             node = ET.SubElement(root, key)
         node.text = value
+    for key, enabled in [('EnableAutoHdr', auto_hdr), ('EnableFrameInterpolation', frame_interpolation)]:
+        if enabled is not None:
+            root.find(key).text = 'true' if enabled else 'false'
     if root.find('EnabledDeviceIds') is None:
         ET.SubElement(root, 'EnabledDeviceIds')
     return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
+def runtime_command(profile, python, payload, target, report):
+    command = [python, payload / 'Test-Runtime.py', '--worker', payload / 'plugin/worker/vsr_everywhere.py',
+               '--ffmpeg', target['ffmpeg'], '--ffprobe', target['ffprobe'], '--report', report]
+    for key, flag in [('ProcessingWidth', 'processing-width'), ('ProcessingHeight', 'processing-height'),
+                      ('StreamWidth', 'stream-width'), ('StreamHeight', 'stream-height'), ('VsrQuality', 'quality')]:
+        command += ['--' + flag, profile.findtext(key)]
+    if profile.findtext('EnableVsr') == 'false':
+        command += ['--no-vsr']
+    for key, flag in [('EnableAutoHdr', '--auto-hdr'), ('EnableFrameInterpolation', '--frame-interpolation')]:
+        if profile.findtext(key) == 'true':
+            command.append(flag)
+    return command
 
 
 def installed_plugins(data):
@@ -188,7 +212,7 @@ def write_configuration(path, data, uid, gid, mode=0o600):
         temporary.unlink(missing_ok=True)
 
 
-LOADED = r'Loaded plugin:\s*"?VSR Everywhere"?\s+"?1\.5\.1(?:\.0)?"?\s*$'
+LOADED = r'Loaded plugin:\s*"?VSR Everywhere"?\s+"?1\.5\.2(?:\.0)?"?\s*$'
 
 
 def fresh_log_loaded(text, since):
@@ -224,7 +248,7 @@ def wait_loaded(service, logs, since):
             except OSError:
                 continue
         time.sleep(1)
-    raise RuntimeError('Jellyfin did not confirm loading VSR Everywhere 1.5.1. Inspect its journal and startup logs.')
+    raise RuntimeError('Jellyfin did not confirm loading VSR Everywhere 1.5.2. Inspect its journal and startup logs.')
 
 
 def deploy(target, payload, settings, prefix, service, expected_config):
@@ -280,7 +304,7 @@ def deploy(target, payload, settings, prefix, service, expected_config):
         since = time.time()
         run(['systemctl', 'start', service])
         wait_loaded(service, target['logs'], since)
-        LOG.info('Installed VSR Everywhere 1.5.1. Backup: %s', backup)
+        LOG.info('Installed VSR Everywhere 1.5.2. Backup: %s', backup)
     except BaseException as failure:
         errors = []
         try:
@@ -329,13 +353,17 @@ def setup_lock(service):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='VSR Everywhere 1.5.1 Linux service setup')
+    parser = argparse.ArgumentParser(description='VSR Everywhere 1.5.2 Linux service setup')
     parser.add_argument('--install-dir', default='/opt/vsr-everywhere')
     parser.add_argument('--service', default='jellyfin.service')
     for name in ('data-dir', 'config-dir', 'log-dir', 'ffmpeg', 'ffprobe'):
         parser.add_argument('--' + name)
     parser.add_argument('--yes', action='store_true')
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--auto-hdr', action=argparse.BooleanOptionalAction, default=None,
+                        help='Enable/disable TrueHDR; otherwise preserve the existing setting (fresh installs: off).')
+    parser.add_argument('--frame-interpolation', action=argparse.BooleanOptionalAction, default=None,
+                        help='Enable/disable NVIDIA frame generation; otherwise preserve the existing setting (fresh installs: off).')
     args = parser.parse_args()
     if sys.platform != 'linux' or platform.machine() not in ('x86_64', 'amd64') or os.geteuid() != 0:
         parser.error('Run the Linux x86-64 installer as root.')
@@ -376,7 +404,8 @@ def main():
         python = runtime / 'bin/python3'
         marker = runtime / '.verified'
         reuse = marker.is_file() and marker.read_text() == runtime_id and python.is_file()
-        settings = configuration(existing, python, target['ffmpeg'], target['ffprobe'], target['data'] / 'cache/vsr-everywhere')
+        settings = configuration(existing, python, target['ffmpeg'], target['ffprobe'], target['data'] / 'cache/vsr-everywhere',
+                                 auto_hdr=args.auto_hdr, frame_interpolation=args.frame_interpolation)
         LOG.info('Service: %s; account: %s; data: %s; runtime: %s', args.service, user.pw_name, target['data'], runtime)
         if args.check:
             LOG.info('Platform, package, service, GPU access, driver, and configuration checks passed.')
@@ -398,15 +427,9 @@ def main():
             except BaseException:
                 shutil.rmtree(beneath(prefix, runtime))
                 raise
-        LOG.info('Testing VSR, HEVC, AAC, and HLS as the Jellyfin service account...')
+        LOG.info('Testing configured VSR/HDR/interpolation, HEVC, AAC, and HLS as the Jellyfin service account...')
         profile = ET.fromstring(settings)
-        command = [python, payload / 'Test-Runtime.py', '--worker', payload / 'plugin/worker/vsr_everywhere.py',
-                   '--ffmpeg', target['ffmpeg'], '--ffprobe', target['ffprobe'], '--report', test_dir / 'runtime-gpu.json']
-        for key, flag in [('ProcessingWidth', 'processing-width'), ('ProcessingHeight', 'processing-height'),
-                          ('StreamWidth', 'stream-width'), ('StreamHeight', 'stream-height'), ('VsrQuality', 'quality')]:
-            command += ['--' + flag, profile.findtext(key)]
-        if profile.findtext('EnableVsr') == 'false':
-            command += ['--no-vsr']
+        command = runtime_command(profile, python, payload, target, test_dir / 'runtime-gpu.json')
         as_user(user, command, test_dir, target['environment'])
         LOG.info('Testing the compatible FFmpeg/NVENC lookahead path...')
         legacy = command.copy()

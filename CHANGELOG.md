@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.2
+
+- Redesign the Jellyfin dashboard settings with grouped controls, clear feature switches, touch-friendly spacing and responsive layouts.
+- Bring Upscaling, Interpolation and Auto HDR together. Organize picture quality, encoding, cache and runtime options into expandable groups.
+- Keep existing settings, custom resolutions and device approvals. Add clear save feedback and expose invalid fields inside collapsed groups.
+- Preserve VSR, interpolation and Auto HDR on Windows and Linux, including the updated Linux installer flags, hardware checks and runtime validation from the 1.5.1 release uploads.
+
 ## 1.5.1
 
 - Updated Linux installers include VSR, interpolation, and Auto HDR. Fresh Linux installs leave interpolation and Auto HDR off; setup flags can enable either feature while preserving other saved settings.

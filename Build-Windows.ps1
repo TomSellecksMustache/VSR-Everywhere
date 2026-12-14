@@ -47,7 +47,7 @@ $metadata = [ordered]@{
     status = 'Active'
     targetAbi = '10.10.0.0'
     description = 'NVIDIA Video Super Resolution with selectable 1080p to 8K processing and HEVC streaming for selected Jellyfin devices.'
-    changelog = 'Fix repeated frames during adaptive interpolation, including combined upscaling and Auto HDR playback.'
+    changelog = 'Redesign dashboard settings with grouped controls, accessible switches and responsive layouts. Preserve Windows and Linux enhancement support.'
 }
 [IO.File]::WriteAllText((Join-Path $dist 'meta.json'), ($metadata | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding($false)))
 $zip = Join-Path $outputRoot "VSR-Everywhere-$version-plugin.zip"

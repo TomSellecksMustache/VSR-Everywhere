@@ -1,24 +1,102 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>VSR Everywhere</title></head><body>
-<div id="VsrEverywherePage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button,emby-input,emby-select,emby-checkbox">
-<div data-role="content"><div class="content-primary">
-<h2>VSR Everywhere</h2>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VSR Everywhere</title></head><body>
+<div id="VsrEverywherePage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button,emby-input,emby-select">
+<style>
+#VsrEverywherePage { --vsr-accent: #0085b5; --vsr-surface: rgba(128,128,128,.08); --vsr-line: rgba(128,128,128,.22); }
+#VsrEverywherePage *, #VsrEverywherePage *::before, #VsrEverywherePage *::after { box-sizing: border-box; }
+#VsrEverywherePage [hidden] { display: none !important; }
+#VsrEverywherePage .vsr-settings { max-width: 880px; margin: 0 auto; padding: 24px 20px 40px; }
+#VsrEverywherePage .vsr-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+#VsrEverywherePage .vsr-eyebrow { font-size: .78em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin: 0 0 8px; }
+#VsrEverywherePage h1 { font-size: clamp(1.8em, 4vw, 2.3em); font-weight: 700; letter-spacing: -.035em; margin: 0; line-height: 1.2; }
+#VsrEverywherePage .vsr-intro { margin: 10px 0 0; opacity: .72; line-height: 1.5; }
+#VsrEverywherePage .vsr-version { flex: none; font-size: .82em; padding: 7px 12px; border: 1px solid var(--vsr-line); border-radius: 999px; }
+#VsrEverywherePage .vsr-section { margin: 28px 0; }
+#VsrEverywherePage .vsr-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 4px 12px; }
+#VsrEverywherePage h2 { font-size: 1em; font-weight: 650; margin: 0; }
+#VsrEverywherePage h3 { font-size: .95em; margin: 24px 0 12px; }
+#VsrEverywherePage .vsr-group { border: 1px solid var(--vsr-line); background: var(--vsr-surface); border-radius: 22px; overflow: hidden; }
+#VsrEverywherePage .vsr-master { background: rgba(0,164,220,.09); border-color: rgba(0,164,220,.3); }
+#VsrEverywherePage .vsr-toggle { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; padding: 16px 22px; cursor: pointer; }
+#VsrEverywherePage .vsr-toggle + .vsr-toggle { border-top: 1px solid var(--vsr-line); }
+#VsrEverywherePage .vsr-row-text { min-width: 0; flex: 1; }
+#VsrEverywherePage .vsr-row-title { display: block; font-weight: 600; line-height: 1.35; }
+#VsrEverywherePage .vsr-row-text small { display: block; font-size: .86em; opacity: .72; line-height: 1.5; margin-top: 4px; }
+#VsrEverywherePage .vsr-switch { appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 48px; width: 48px; height: 28px; border: 2px solid transparent; border-radius: 999px; background: #73777d; margin: 8px 0; cursor: pointer; transition: background .16s; }
+#VsrEverywherePage .vsr-switch::before { content: ''; position: absolute; width: 20px; height: 20px; left: 2px; top: 2px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .16s; }
+#VsrEverywherePage .vsr-switch:checked { background: var(--vsr-accent); }
+#VsrEverywherePage .vsr-switch:checked::before { transform: translateX(20px); }
+#VsrEverywherePage .vsr-switch:disabled { opacity: .5; cursor: default; }
+#VsrEverywherePage :is(input,select,button,a,summary):focus-visible { outline: 3px solid var(--vsr-accent) !important; outline-offset: 4px; }
+#VsrEverywherePage .vsr-toggle:focus-within { background: rgba(0,164,220,.06); }
+#VsrEverywherePage .vsr-fields { padding: 22px; }
+#VsrEverywherePage .vsr-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; row-gap: 20px; }
+#VsrEverywherePage .inputContainer, #VsrEverywherePage .selectContainer { margin: 0; min-width: 0; }
+#VsrEverywherePage .inputLabel, #VsrEverywherePage .selectLabel { display: block; margin-bottom: 8px; font-size: .9em; line-height: 1.4; }
+#VsrEverywherePage input:not([type=checkbox]), #VsrEverywherePage select { width: 100%; max-width: 100%; min-height: 48px; border-radius: 10px; font-size: 1em; }
+#VsrEverywherePage .fieldDescription { font-size: .84em; line-height: 1.55; opacity: .72; margin: 8px 0 0; }
+#VsrEverywherePage .vsr-note { margin: 10px 4px 0; font-size: .84em; line-height: 1.5; opacity: .72; }
+#VsrEverywherePage .vsr-divider { border-top: 1px solid var(--vsr-line); }
+#VsrEverywherePage .vsr-details { margin-top: 10px; }
+#VsrEverywherePage .vsr-details summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 18px 22px; cursor: pointer; list-style: none; }
+#VsrEverywherePage .vsr-details summary::-webkit-details-marker { display: none; }
+#VsrEverywherePage .vsr-details summary::after { content: ''; width: 8px; height: 8px; flex: 0 0 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .6; margin: -4px 4px 0 12px; transition: transform .16s; }
+#VsrEverywherePage .vsr-details[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+#VsrEverywherePage .vsr-details[open] summary { border-bottom: 1px solid var(--vsr-line); }
+#VsrEverywherePage .vsr-details summary small { display: block; font-size: .82em; font-weight: 400; opacity: .65; line-height: 1.45; margin-top: 4px; }
+#VsrEverywherePage .vsr-stacked { display: grid; gap: 20px; }
+#VsrEverywherePage .vsr-buttons { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+#VsrEverywherePage .emby-button { min-height: 48px; border-radius: 999px; padding: 10px 22px; text-transform: none; letter-spacing: normal; margin: 0; }
+#VsrEverywherePage .vsr-text-button { background: transparent; box-shadow: none; color: inherit; padding: 8px 12px; }
+#VsrEverywherePage .vsr-device-list { padding: 4px 0; }
+#VsrEverywherePage .vsr-device { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 16px 22px; cursor: pointer; overflow-wrap: anywhere; }
+#VsrEverywherePage .vsr-device + .vsr-device { border-top: 1px solid var(--vsr-line); }
+#VsrEverywherePage .vsr-device input { flex: 0 0 22px; width: 22px; height: 22px; accent-color: var(--vsr-accent); cursor: pointer; }
+#VsrEverywherePage .vsr-device strong { font-weight: 600; }
+#VsrEverywherePage .vsr-device small { display: block; font-size: .82em; line-height: 1.5; opacity: .65; margin-top: 4px; overflow-wrap: anywhere; }
+#VsrEverywherePage .vsr-device-status { padding: 16px 22px 8px; font-size: .84em; opacity: .72; line-height: 1.5; }
+#VsrEverywherePage .vsr-actions { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 16px 14px 22px; border: 1px solid var(--vsr-line); border-radius: 24px; background: var(--vsr-surface); margin-top: 28px; }
+#VsrEverywherePage .vsr-actions p { margin: 0; font-size: .84em; line-height: 1.5; }
+#VsrEverywherePage .vsr-actions button { flex: none; min-width: 144px; }
+#VsrEverywherePage #VsrUpdateStatus:empty { display: none; }
+#VsrEverywherePage #VsrUpdateStatus { margin: 16px 0 0; line-height: 1.5; font-size: .9em; }
+#VsrEverywherePage #VsrUpdateRelease { display: inline-flex; align-items: center; min-height: 48px; margin-top: 4px; }
+@media (max-width: 600px) {
+    #VsrEverywherePage .vsr-settings { padding: 16px 8px 28px; }
+    #VsrEverywherePage .vsr-header { margin-bottom: 24px; }
+    #VsrEverywherePage .vsr-toggle, #VsrEverywherePage .vsr-details summary, #VsrEverywherePage .vsr-device { padding-left: 16px; padding-right: 16px; }
+    #VsrEverywherePage .vsr-fields { padding: 18px 16px; }
+    #VsrEverywherePage .vsr-grid { grid-template-columns: minmax(0,1fr); }
+    #VsrEverywherePage .vsr-actions { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; border-radius: 22px; }
+    #VsrEverywherePage .vsr-actions p { text-align: center; }
+    #VsrEverywherePage .vsr-actions button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #VsrEverywherePage *, #VsrEverywherePage *::before, #VsrEverywherePage *::after { transition: none !important; }
+}
+@media (forced-colors: active) {
+    #VsrEverywherePage .vsr-switch { appearance: auto; -webkit-appearance: auto; }
+    #VsrEverywherePage .vsr-switch::before { display: none; }
+}
+</style>
+<div data-role="content"><div class="content-primary vsr-settings">
+<header class="vsr-header"><div><p class="vsr-eyebrow">Playback settings</p><h1>VSR Everywhere</h1><p class="vsr-intro">Upscaling, motion and HDR for your media.</p></div><span class="vsr-version">1.5.2</span></header>
 <form id="VsrEverywhereForm">
-<div class="checkboxContainer"><label class="emby-checkbox-label"><input id="Enabled" type="checkbox" is="emby-checkbox"><span>Enable VSR Everywhere</span></label></div>
-<h3>Previously connected Jellyfin devices</h3>
-<div class="checkboxContainer"><label class="emby-checkbox-label"><input id="EnableAllDevices" type="checkbox" is="emby-checkbox"><span>Enable VSR for all devices</span></label></div>
-<div id="VsrDevicesStatus" role="status" aria-live="polite">Loading connected devices…</div>
-<div id="VsrDevicesList" style="margin:1em 0;"></div>
-<button id="RefreshVsrDevices" type="button" is="emby-button" class="raised emby-button">Refresh devices</button>
-<hr>
-<h3>Features</h3>
-<div class="checkboxContainer"><label class="emby-checkbox-label"><input id="EnableVsr" type="checkbox" is="emby-checkbox"><span>VSR</span></label></div>
-<div class="checkboxContainer"><label class="emby-checkbox-label"><input id="EnableFrameInterpolation" type="checkbox" is="emby-checkbox"><span>Interpolation</span></label></div>
-<p class="fieldDescription">Interpolation currently requires Windows.</p>
-<h3>Input resolutions</h3>
-<div class="checkboxContainer"><label class="emby-checkbox-label"><input id="ProcessAbove800p" type="checkbox" is="emby-checkbox"><span>Process inputs above 800p</span></label></div>
-<h3>Processing and delivery resolution</h3>
-<div class="selectContainer"><label class="selectLabel" for="ProcessingResolution">VSR processing resolution</label><select id="ProcessingResolution" is="emby-select">
+<div class="vsr-group vsr-master">
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">Enable enhancements</span><small>Use VSR Everywhere for eligible playback.</small></span><input id="Enabled" class="vsr-switch" type="checkbox" role="switch"></label>
+</div>
+<section class="vsr-section" aria-labelledby="VsrEnhancementsHeading">
+<div class="vsr-section-heading"><h2 id="VsrEnhancementsHeading">Enhancements</h2></div>
+<div class="vsr-group">
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">Upscaling</span><small>Enhance picture detail with NVIDIA VSR.</small></span><input id="EnableVsr" class="vsr-switch" type="checkbox" role="switch"></label>
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">Interpolation</span><small>Balance smooth motion with GPU workload.</small></span><input id="EnableFrameInterpolation" class="vsr-switch" type="checkbox" role="switch"></label>
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">Auto HDR</span><small>Convert SDR video for compatible HDR10 displays.</small></span><input id="EnableAutoHdr" class="vsr-switch" type="checkbox" role="switch"></label>
+</div></section>
+<section class="vsr-section" aria-labelledby="VsrResolutionHeading">
+<div class="vsr-section-heading"><h2 id="VsrResolutionHeading">Resolution</h2></div>
+<div class="vsr-group">
+<div class="vsr-fields vsr-grid">
+<div class="selectContainer"><label class="selectLabel" for="ProcessingResolution">Processing resolution</label><select id="ProcessingResolution" is="emby-select">
 <option value="1920x1080">1080p (1920 × 1080)</option>
 <option value="2560x1440">1440p (2560 × 1440)</option>
 <option value="3840x2160">4K (3840 × 2160)</option>
@@ -34,11 +112,23 @@
 <option value="5760x3240">6K (5760 × 3240)</option>
 <option value="7680x4320">8K (7680 × 4320)</option>
 </select></div>
-<details><summary>Advanced settings</summary>
-<h3>Feature options</h3>
-<div class="checkboxContainer"><label class="emby-checkbox-label"><input id="EnableAutoHdr" type="checkbox" is="emby-checkbox"><span>NVIDIA Auto HDR (HDR10 players)</span></label></div>
-<h3>VSR image enhancement</h3>
-<div class="selectContainer"><label class="selectLabel" for="VsrQuality">NVIDIA VSR processing mode</label><select id="VsrQuality" is="emby-select">
+</div><div class="vsr-divider">
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">Process inputs above 800p</span></span><input id="ProcessAbove800p" class="vsr-switch" type="checkbox" role="switch"></label>
+</div></div></section>
+<section class="vsr-section" aria-labelledby="VsrDevicesHeading">
+<div class="vsr-section-heading"><h2 id="VsrDevicesHeading">Playback devices</h2><button id="RefreshVsrDevices" type="button" is="emby-button" class="emby-button vsr-text-button">Refresh</button></div>
+<div class="vsr-group">
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">All devices</span><small>Use enhancements on every connected player.</small></span><input id="EnableAllDevices" class="vsr-switch" type="checkbox" role="switch"></label>
+<div id="VsrDevicePicker" class="vsr-divider">
+<div id="VsrDevicesStatus" class="vsr-device-status" role="status" aria-live="polite">Loading connected devices…</div>
+<div id="VsrDevicesList" class="vsr-device-list"></div>
+</div></div></section>
+<section class="vsr-section" aria-labelledby="VsrFineTuningHeading">
+<div class="vsr-section-heading"><h2 id="VsrFineTuningHeading">Fine tuning</h2></div>
+<details class="vsr-group vsr-details">
+<summary><span><span class="vsr-row-title">Picture quality</span><small>VSR processing mode and enhancement strength</small></span></summary>
+<div class="vsr-fields vsr-stacked">
+<div class="selectContainer"><label class="selectLabel" for="VsrQuality">Processing mode</label><select id="VsrQuality" is="emby-select">
 <option value="STREAMING_MEDIUM">Streaming Medium</option>
 <option value="HIGH">Standard High (compressed video)</option>
 <option value="ULTRA">Standard Ultra (strongest standard mode)</option>
@@ -48,53 +138,63 @@
 <option value="STREAMING_ULTRA">Streaming Ultra</option>
 <option value="MEDIUM">Standard Medium</option>
 <option value="LOW">Standard Low (fastest AI mode)</option>
-</select><div class="fieldDescription">Standard modes remove compression artifacts; high-bitrate modes preserve more texture in cleaner sources. Modes depend on your installed NVIDIA VFX SDK.</div></div>
-<div class="inputContainer"><label class="inputLabel" for="VsrStrength">VSR enhancement strength (0–1)</label><input id="VsrStrength" type="number" min="0" max="1" step="0.05" is="emby-input"><div class="fieldDescription">Default 0.75. Try 0.5–0.75 to avoid waxy textures.</div></div>
-<h3>HEVC NVENC encoding</h3>
-<div class="inputContainer"><label class="inputLabel" for="VideoMbps">HEVC bitrate limit (Mbps)</label><input id="VideoMbps" type="number" min="4" max="60" is="emby-input"></div>
-
-<div class="selectContainer"><label class="selectLabel" for="NvencPreset">NVENC encoding preset</label><select id="NvencPreset" is="emby-select">
+</select><div class="fieldDescription">Standard modes reduce compression artifacts. High-bitrate modes preserve texture in cleaner sources.</div></div>
+<div class="inputContainer"><label class="inputLabel" for="VsrStrength">Enhancement strength</label><input id="VsrStrength" type="number" min="0" max="1" step=".05" is="emby-input"><div class="fieldDescription">Default 0.75. Lower values apply a lighter touch.</div></div>
+</div></details>
+<details class="vsr-group vsr-details">
+<summary><span><span class="vsr-row-title">Encoding</span><small>Bitrate, GPU quality and stream format</small></span></summary>
+<div class="vsr-fields"><div class="vsr-grid">
+<div class="inputContainer"><label class="inputLabel" for="VideoMbps">Bitrate limit (Mbps)</label><input id="VideoMbps" type="number" min="4" max="60" step="1" is="emby-input"></div>
+<div class="selectContainer"><label class="selectLabel" for="NvencPreset">Encoding preset</label><select id="NvencPreset" is="emby-select">
 <option value="p4">p4 – Balanced</option><option value="p5">p5 – good quality</option><option value="p6">p6 – higher quality</option><option value="p7">p7 – highest quality (slowest)</option></select></div>
-<div class="selectContainer"><label class="selectLabel" for="NvencTune">NVENC tuning</label><select id="NvencTune" is="emby-select"><option value="default">Default</option><option value="hq">High quality</option></select></div>
-<div class="inputContainer"><label class="inputLabel" for="NvencLookahead">NVENC rate-control lookahead frames (0–32)</label><input id="NvencLookahead" type="number" min="0" max="32" step="1" is="emby-input"><div class="fieldDescription">0 disables lookahead; 10–20 can help complex scenes but raises GPU load.</div></div>
-<div class="inputContainer"><label class="inputLabel" for="NvencCq">NVENC constant-quality target (0–35)</label><input id="NvencCq" type="number" min="0" max="35" step="1" is="emby-input"><div class="fieldDescription">0 disables CQ and retains bitrate-based encoding. When enabled, lower values mean higher quality; bitrate and maxrate still apply.</div></div>
-<div class="checkboxContainer"><label class="emby-checkbox-label"><input id="NvencSpatialAq" type="checkbox" is="emby-checkbox"><span>Spatial adaptive quantization</span></label></div>
-<div class="checkboxContainer"><label class="emby-checkbox-label"><input id="NvencTemporalAq" type="checkbox" is="emby-checkbox"><span>Temporal adaptive quantization</span></label></div>
-<p class="fieldDescription">Changes apply to new playback sessions. More demanding settings can increase processing load.</p>
-<div class="inputContainer"><label class="inputLabel" for="MaxSessions">Maximum concurrent sessions</label><input id="MaxSessions" type="number" min="1" max="16" is="emby-input"></div>
-<div class="inputContainer"><label class="inputLabel" for="SessionMinutes">Session lifetime (minutes)</label><input id="SessionMinutes" type="number" min="10" max="1440" is="emby-input"></div>
-<div class="selectContainer"><label class="selectLabel" for="SegmentType">HLS segment type</label><select id="SegmentType" is="emby-select"><option value="mpegts">MPEG-TS</option><option value="fmp4">fMP4</option></select></div>
-<h3>VSR cache management</h3>
+<div class="selectContainer"><label class="selectLabel" for="NvencTune">Tuning</label><select id="NvencTune" is="emby-select"><option value="default">Default</option><option value="hq">High quality</option></select></div>
+<div class="selectContainer"><label class="selectLabel" for="SegmentType">Stream format</label><select id="SegmentType" is="emby-select"><option value="mpegts">MPEG-TS</option><option value="fmp4">fMP4</option></select></div>
+<div class="inputContainer"><label class="inputLabel" for="NvencLookahead">Lookahead frames</label><input id="NvencLookahead" type="number" min="0" max="32" step="1" is="emby-input"><div class="fieldDescription">0 disables lookahead. Higher values increase GPU load.</div></div>
+<div class="inputContainer"><label class="inputLabel" for="NvencCq">Constant-quality target</label><input id="NvencCq" type="number" min="0" max="35" step="1" is="emby-input"><div class="fieldDescription">0 uses the bitrate limit. Lower enabled values mean higher quality.</div></div>
+</div><h3>Adaptive quantization</h3></div>
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">Spatial AQ</span></span><input id="NvencSpatialAq" class="vsr-switch" type="checkbox" role="switch"></label>
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">Temporal AQ</span></span><input id="NvencTemporalAq" class="vsr-switch" type="checkbox" role="switch"></label>
+<div class="vsr-fields vsr-divider"><h3 style="margin-top:0">Sessions</h3><div class="vsr-grid">
+<div class="inputContainer"><label class="inputLabel" for="MaxSessions">Concurrent sessions</label><input id="MaxSessions" type="number" min="1" max="16" step="1" is="emby-input"></div>
+<div class="inputContainer"><label class="inputLabel" for="SessionMinutes">Session lifetime (minutes)</label><input id="SessionMinutes" type="number" min="10" max="1440" step="1" is="emby-input"></div>
+</div></div></details>
+<details class="vsr-group vsr-details">
+<summary><span><span class="vsr-row-title">Cache &amp; storage</span><small>Memory budget, disk fallback and cleanup</small></span></summary>
+<div class="vsr-fields vsr-stacked">
 <div class="selectContainer"><label class="selectLabel" for="CacheMode">Segment cache</label><select id="CacheMode" is="emby-select"><option value="memory">Memory (automatic)</option><option value="disk">Disk</option></select></div>
 <div id="MemoryCacheFields">
-<div class="inputContainer"><label class="inputLabel" for="MemoryBudgetMb">Memory budget (MB, 0 = automatic)</label><input id="MemoryBudgetMb" type="number" min="0" step="1" is="emby-input"></div>
+<div class="inputContainer"><label class="inputLabel" for="MemoryBudgetMb">Memory budget (MB)</label><input id="MemoryBudgetMb" type="number" min="0" step="1" is="emby-input"><div class="fieldDescription">0 selects an automatic budget.</div></div>
 <p id="MemoryBudgetStatus" class="fieldDescription" role="status"></p>
 </div>
-<div id="DiskCacheFields" hidden>
-<div class="inputContainer"><label class="inputLabel" for="CacheMaxGb">Total VSR cache budget (GB)</label><input id="CacheMaxGb" type="number" min="2" max="500" step="1" is="emby-input"><div class="fieldDescription">Rejects new enhanced streams when the plugin-owned cache is over budget. In full-playback mode, an active long movie may exceed the budget; use rolling mode to bound growth.</div></div>
-<div class="inputContainer"><label class="inputLabel" for="CacheMinFreeGb">Minimum free space before starting VSR (GB)</label><input id="CacheMinFreeGb" type="number" min="2" max="200" step="1" is="emby-input"></div>
-<div class="inputContainer"><label class="inputLabel" for="CacheDirectory">Writable temporary segment directory</label><input id="CacheDirectory" type="text" is="emby-input"></div>
-</div>
-<div class="inputContainer"><label class="inputLabel" for="CacheIdleMinutes">Clean inactive session after (minutes)</label><input id="CacheIdleMinutes" type="number" min="2" max="240" step="1" is="emby-input"><div class="fieldDescription">Idle sessions release their cached segments.</div></div>
-<div id="DiskRollingCache" class="checkboxContainer"><label class="emby-checkbox-label"><input id="EnableRollingCache" type="checkbox" is="emby-checkbox"><span>Rolling HLS cache (limited seek window)</span></label></div>
-<div class="inputContainer"><label class="inputLabel" for="RollingRewindMinutes">Rolling rewind window (minutes)</label><input id="RollingRewindMinutes" type="number" min="2" max="60" step="1" is="emby-input"><div class="fieldDescription">Memory and rolling disk caches retain this rewind window, within the available budget.</div></div>
-<h3>Runtime paths</h3>
-<div class="selectContainer"><label class="selectLabel" for="Backend">VSR backend</label><select id="Backend" is="emby-select"><option value="nvidia">NVIDIA Video Super Resolution + NVENC</option></select></div>
-<div class="inputContainer"><label class="inputLabel" for="PythonPath">Python executable</label><input id="PythonPath" type="text" is="emby-input"></div>
-<div class="inputContainer"><label class="inputLabel" for="FfmpegPath">FFmpeg executable</label><input id="FfmpegPath" type="text" is="emby-input"></div>
-<div class="inputContainer"><label class="inputLabel" for="FfprobePath">FFprobe executable</label><input id="FfprobePath" type="text" is="emby-input"></div>
-
-</details>
-<p class="fieldDescription">Unsupported sources use standard Jellyfin playback.</p>
-<button type="submit" is="emby-button" class="raised button-submit block emby-button"><span>Save configuration</span></button>
-</form>
-<hr>
-<h3>Updates</h3>
-<p class="fieldDescription">Check stable GitHub releases. Restart Jellyfin after installing an update.</p>
-<button id="CheckVsrUpdate" type="button" is="emby-button" class="raised emby-button">Check for updates</button>
-<button id="InstallVsrUpdate" type="button" is="emby-button" class="raised emby-button" hidden>Install update</button>
+<div id="DiskCacheFields" class="vsr-stacked" hidden>
+<div class="inputContainer"><label class="inputLabel" for="CacheMaxGb">Cache budget (GB)</label><input id="CacheMaxGb" type="number" min="2" max="500" step="1" is="emby-input"></div>
+<div class="inputContainer"><label class="inputLabel" for="CacheMinFreeGb">Minimum free space (GB)</label><input id="CacheMinFreeGb" type="number" min="2" max="200" step="1" is="emby-input"></div>
+<div class="inputContainer"><label class="inputLabel" for="CacheDirectory">Cache folder</label><input id="CacheDirectory" type="text" is="emby-input" spellcheck="false" autocomplete="off"></div>
+</div><div class="vsr-grid">
+<div class="inputContainer"><label class="inputLabel" for="CacheIdleMinutes">Idle cleanup (minutes)</label><input id="CacheIdleMinutes" type="number" min="2" max="240" step="1" is="emby-input"></div>
+<div class="inputContainer"><label class="inputLabel" for="RollingRewindMinutes">Rewind window (minutes)</label><input id="RollingRewindMinutes" type="number" min="2" max="60" step="1" is="emby-input"></div>
+</div></div>
+<div id="DiskRollingCache" class="vsr-divider">
+<label class="vsr-toggle "><span class="vsr-row-text"><span class="vsr-row-title">Rolling disk cache</span><small>Limit cached playback to the rewind window.</small></span><input id="EnableRollingCache" class="vsr-switch" type="checkbox" role="switch"></label>
+</div></details>
+<details class="vsr-group vsr-details">
+<summary><span><span class="vsr-row-title">Runtime</span><small>Processing backend and executable paths</small></span></summary>
+<div class="vsr-fields vsr-stacked">
+<div class="selectContainer"><label class="selectLabel" for="Backend">Processing backend</label><select id="Backend" is="emby-select"><option value="nvidia">NVIDIA Video Super Resolution + NVENC</option></select></div>
+<div class="inputContainer"><label class="inputLabel" for="PythonPath">Python executable</label><input id="PythonPath" type="text" is="emby-input" spellcheck="false" autocomplete="off"></div>
+<div class="inputContainer"><label class="inputLabel" for="FfmpegPath">FFmpeg executable</label><input id="FfmpegPath" type="text" is="emby-input" spellcheck="false" autocomplete="off"></div>
+<div class="inputContainer"><label class="inputLabel" for="FfprobePath">FFprobe executable</label><input id="FfprobePath" type="text" is="emby-input" spellcheck="false" autocomplete="off"></div>
+</div></details></section>
+<section class="vsr-section" aria-labelledby="VsrUpdatesHeading">
+<div class="vsr-section-heading"><h2 id="VsrUpdatesHeading">Plugin updates</h2></div>
+<div class="vsr-group vsr-fields">
+<div class="vsr-buttons"><button id="CheckVsrUpdate" type="button" is="emby-button" class="raised emby-button">Check for updates</button><button id="InstallVsrUpdate" type="button" is="emby-button" class="raised button-submit emby-button" hidden>Install update</button></div>
+<p class="fieldDescription">Restart Jellyfin after installing an update.</p>
 <p id="VsrUpdateStatus" role="status" aria-live="polite"></p>
 <a id="VsrUpdateRelease" target="_blank" rel="noopener noreferrer" hidden>Open release</a>
+</div></section>
+<div class="vsr-actions"><p id="VsrSaveStatus" role="status" aria-live="polite">Changes apply to new playback sessions.</p><button id="SaveVsrConfiguration" type="submit" is="emby-button" class="raised button-submit emby-button" disabled><span>Save changes</span></button></div>
+</form>
 </div></div>
 <script>
 (function () {
@@ -108,6 +208,9 @@
     let approvedIds = new Set();
     let retrievedDevices = [];
     let loadedConfig = false;
+    const saveButton = page.querySelector('#SaveVsrConfiguration');
+    const saveStatus = page.querySelector('#VsrSaveStatus');
+    let saveBusy = false;
     const checkUpdate = page.querySelector('#CheckVsrUpdate');
     const installUpdate = page.querySelector('#InstallVsrUpdate');
     const updateStatus = page.querySelector('#VsrUpdateStatus');
@@ -173,14 +276,14 @@
     }
 
     function render() {
+        page.querySelector('#VsrDevicePicker').hidden = page.querySelector('#EnableAllDevices').checked;
         list.replaceChildren();
         const ids = new Set();
         for (const device of retrievedDevices) {
             if (!device || typeof device.Id !== 'string' || !device.Id.trim() || ids.has(device.Id)) continue;
             ids.add(device.Id);
             const row = document.createElement('label');
-            row.className = 'emby-checkbox-label';
-            row.style.cssText = 'display:flex;align-items:center;gap:1em;padding:0.75em;border-bottom:1px solid rgba(128,128,128,.25);cursor:pointer;';
+            row.className = 'vsr-device';
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.className = 'vsr-device-choice';
@@ -195,7 +298,6 @@
             const name = document.createElement('strong');
             name.textContent = device.CustomName || device.Name || 'Unnamed device';
             const metadata = document.createElement('small');
-            metadata.style.cssText = 'display:block;opacity:.75;';
             const activity = device.DateLastActivity ? ' · Last activity: ' + new Date(device.DateLastActivity).toLocaleString() : '';
             metadata.textContent = (device.AppName || 'Unknown client') + (device.LastUserName ? ' · ' + device.LastUserName : '') + activity;
             text.append(name, metadata);
@@ -206,8 +308,7 @@
         for (const id of approvedIds) {
             if (ids.has(id)) continue;
             const row = document.createElement('label');
-            row.className = 'emby-checkbox-label';
-            row.style.cssText = 'display:flex;align-items:center;gap:1em;padding:0.75em;';
+            row.className = 'vsr-device';
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.checked = true;
@@ -221,7 +322,6 @@
             row.append(checkbox, text);
             list.append(row);
         }
-        if (!list.children.length) status.textContent = 'No devices found. Sign in using the Jellyfin client, then refresh.';
     }
 
     async function refreshDevices() {
@@ -232,7 +332,8 @@
             const items = response && (response.Items || response.items);
             if (!Array.isArray(items)) throw new Error('Unexpected /Devices response');
             retrievedDevices = items;
-            status.textContent = items.length + ' registered devices found.';
+            status.textContent = items.length ? items.length + ' registered devices found.'
+                : 'No devices found. Sign in using a Jellyfin player, then refresh.';
             render();
         } catch (error) {
             status.textContent = 'Unable to load Jellyfin devices. Verify administrator access. Existing approvals have been kept.';
@@ -242,6 +343,9 @@
     }
 
     page.addEventListener('pageshow', async () => {
+        loadedConfig = false;
+        saveButton.disabled = true;
+        saveStatus.textContent = 'Loading settings…';
         Dashboard.showLoadingMsg();
         try {
             const cfg = await ApiClient.getPluginConfiguration(pluginId);
@@ -256,9 +360,12 @@
             updateCacheMode();
             approvedIds = new Set((Array.isArray(cfg.EnabledDeviceIds) ? cfg.EnabledDeviceIds : []).filter(v => typeof v === 'string' && v.length > 0));
             loadedConfig = true;
+            saveButton.disabled = false;
+            saveStatus.textContent = 'Changes apply to new playback sessions.';
             await refreshDevices();
         } catch (error) {
             status.textContent = 'Unable to load plugin configuration.';
+            saveStatus.textContent = 'Unable to load settings. Refresh the page to retry.';
             console.error('VSR Everywhere: configuration load failed', error);
         } finally { Dashboard.hideLoadingMsg(); }
     });
@@ -267,9 +374,17 @@
     page.querySelector('#EnableAllDevices').addEventListener('change', render);
     page.querySelector('#CacheMode').addEventListener('change', updateCacheMode);
     page.querySelector('#MemoryBudgetMb').addEventListener('input', updateCacheMode);
+    page.querySelector('#VsrEverywhereForm').addEventListener('invalid', event => {
+        const section = event.target.closest('details');
+        if (section) section.open = true;
+        saveStatus.textContent = 'Check the highlighted setting.';
+    }, true);
     page.querySelector('#VsrEverywhereForm').addEventListener('submit', async event => {
         event.preventDefault();
-        if (!loadedConfig) { status.textContent = 'Configuration did not load; cannot save.'; return; }
+        if (saveBusy) return;
+        if (!loadedConfig) { saveStatus.textContent = 'Configuration did not load; cannot save.'; return; }
+        saveBusy = saveButton.disabled = true;
+        saveStatus.textContent = 'Saving…';
         Dashboard.showLoadingMsg();
         try {
             const cfg = await ApiClient.getPluginConfiguration(pluginId);
@@ -285,10 +400,11 @@
             cfg.EnabledDeviceIds = Array.from(approvedIds);
             const result = await ApiClient.updatePluginConfiguration(pluginId, cfg);
             Dashboard.processPluginConfigurationUpdateResult(result);
+            saveStatus.textContent = 'Saved. New playback sessions use these settings.';
         } catch (error) {
-            status.textContent = 'Failed to save VSR device settings.';
+            saveStatus.textContent = 'Unable to save settings. Please retry.';
             console.error('VSR Everywhere: configuration save failed', error);
-        } finally { Dashboard.hideLoadingMsg(); }
+        } finally { saveBusy = saveButton.disabled = false; Dashboard.hideLoadingMsg(); }
     });
 })();
 </script></div></body></html>

@@ -1,6 +1,6 @@
 # Linux server setup
 
-This installer is for a native Jellyfin systemd service. The updated 1.5.1 Linux package supports NVIDIA VSR, interpolation, and Auto HDR, with the same resolution controls, RAM cache, and seek handling as the Windows build.
+This installer is for a native Jellyfin systemd service. The updated 1.5.2 Linux package supports NVIDIA VSR, interpolation, and Auto HDR, with the same resolution controls, RAM cache, and seek handling as the Windows build.
 
 ## Requirements
 
@@ -18,16 +18,16 @@ The plugin targets the Jellyfin 10.10 API and .NET 8. Setup checks actual plugin
 
 ## Install
 
-Download [Install-VSREverywhere-1.5.1-Linux.sh](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/download/v1.5.1/Install-VSREverywhere-1.5.1-Linux.sh), then run:
+Download [Install-VSREverywhere-1.5.2-Linux.sh](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/download/v1.5.2/Install-VSREverywhere-1.5.2-Linux.sh), then run:
 
 ```bash
-sudo bash ./Install-VSREverywhere-1.5.1-Linux.sh
+sudo bash ./Install-VSREverywhere-1.5.2-Linux.sh
 ```
 
 Accept the detected service settings or supply your own. To put the runtime on another mount:
 
 ```bash
-sudo bash ./Install-VSREverywhere-1.5.1-Linux.sh --install-dir /srv/vsr-everywhere
+sudo bash ./Install-VSREverywhere-1.5.2-Linux.sh --install-dir /srv/vsr-everywhere
 ```
 
 Use a root-owned path whose parents are not writable by other users. Downloads, runtime files, logs, and backups go there. The script includes the plugin and downloads a private Python runtime and pinned GPU libraries, checking their hashes. System Python is not used for GPU packages.
@@ -35,7 +35,7 @@ Use a root-owned path whose parents are not writable by other users. Downloads, 
 Fresh installs use 4K processing/delivery, HIGH quality, strength 0.75, 20 Mbps, p4, lookahead 0, MPEG-TS/AAC, RAM caching, and one session. HIGH supports Turing hardware too. Interpolation and Auto HDR are off by default on fresh Linux installs. Enable them in plugin settings, or include them during setup:
 
 ```bash
-sudo bash ./Install-VSREverywhere-1.5.1-Linux.sh --auto-hdr --frame-interpolation
+sudo bash ./Install-VSREverywhere-1.5.2-Linux.sh --auto-hdr --frame-interpolation
 ```
 
 Existing settings are kept unless explicitly overridden. A verified existing runtime can be reused without downloading the same runtime again.

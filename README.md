@@ -4,9 +4,9 @@
 
 VSR Everywhere uses NVIDIA RTX Video Super Resolution (VSR) on your media server and streams enhanced video to compatible Jellyfin players. VSR, interpolation, and Auto HDR are available on Windows and Linux. Your original media files stay unchanged, and the player does not need its own AI upscaler.
 
-[**Download the Windows installer — 1.5.1**](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/download/v1.5.1/VSR-Everywhere-1.5.1-Setup.exe) · [All downloads](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/tag/v1.5.1)
+[**Download the Windows installer — 1.5.2**](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/download/v1.5.2/VSR-Everywhere-1.5.2-Setup.exe) · [All downloads](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/tag/v1.5.2)
 
-**Linux:** [Download the server installer](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/download/v1.5.1/Install-VSREverywhere-1.5.1-Linux.sh) · [Linux setup](INSTALL-LINUX.md)
+**Linux:** [Download the server installer](https://github.com/TomSellecksMustache/VSR-Everywhere/releases/download/v1.5.2/Install-VSREverywhere-1.5.2-Linux.sh) · [Linux setup](INSTALL-LINUX.md)
 
 [Installation](#install-on-windows-or-linux) · [Features](#video-upscaling-and-playback-features) · [Requirements](#server-and-player-requirements) · [Comparisons](#original-vs-nvidia-vsr) · [FAQ](#frequently-asked-questions) · [Documentation](docs/README.md)
 
@@ -19,6 +19,7 @@ VSR Everywhere uses NVIDIA RTX Video Super Resolution (VSR) on your media server
 - Uses interpolation to help processing keep up. The delivered frame rate still matches the source.
 - Delivers HEVC video and AAC audio over HLS, with GPU processing and a shared RAM stream cache with disk fallback.
 - Lets you enable it for all devices or select individual Jellyfin devices.
+- Groups picture, motion, HDR and advanced controls in a dashboard that adapts to desktop and mobile screens.
 - Checks stable GitHub releases from plugin settings and installs compatible plugin updates, with installer downloads available when needed.
 
 ## Server and player requirements
@@ -84,7 +85,7 @@ No. NVIDIA processing runs on the Jellyfin server. The player needs to decode th
 
 ### How do I enable Auto HDR?
 
-On a compatible Windows or Linux server, enable **NVIDIA Auto HDR (HDR10 players)** in the plugin's Advanced settings, then start a new playback session. Auto HDR stays off by default. [Auto HDR setup and behavior](docs/enhancements.md#auto-hdr).
+On a compatible Windows or Linux server, enable **Auto HDR** under **Enhancements** in plugin settings, then start a new playback session. Auto HDR stays off by default. [Auto HDR setup and behavior](docs/enhancements.md#auto-hdr).
 
 ### Does it re-encode or modify my media library?
 

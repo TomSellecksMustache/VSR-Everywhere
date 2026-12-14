@@ -20,7 +20,7 @@ The first segment waits for a small reserve of contiguous segments. This reduces
 
 ## Auto HDR
 
-Auto HDR is off by default. Enable **NVIDIA Auto HDR (HDR10 players)** in Advanced settings on a compatible Windows or Linux server, then start a new playback session. It uses NVIDIA TrueHDR for eligible SDR input and produces HEVC Main 10, 10-bit BT.2020/PQ HDR10 video with AAC audio. Existing HDR sources use normal Jellyfin playback.
+Auto HDR is off by default. Enable **Auto HDR** under **Enhancements** in plugin settings on a compatible Windows or Linux server, then start a new playback session. It uses NVIDIA TrueHDR for eligible SDR input and produces HEVC Main 10, 10-bit BT.2020/PQ HDR10 video with AAC audio. Existing HDR sources use normal Jellyfin playback.
 
 The player must explicitly advertise HDR10 support. For supported client profiles without an HEVC constraint profile, the plugin can also accept the display's HDR10 declaration under AV1 or VP9. Explicit HEVC restrictions still take priority. Unknown capabilities retain SDR.
 

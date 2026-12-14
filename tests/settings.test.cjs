@@ -33,6 +33,8 @@ const controls = {};
 for (const match of html.matchAll(/<(input|select|div|form|button|p|a)\b([^>]*\bid="([^"]+)"[^>]*)>/g)) {
     const el = controls[match[3]] = new Element(match[1]);
     el.type = match[2].match(/\btype="([^"]+)"/)?.[1] || el.type;
+    el.disabled = /\bdisabled\b/.test(match[2]);
+    el.hidden = /\bhidden\b/.test(match[2]);
     if (match[1] === 'select') {
         const body = html.slice(match.index + match[0].length).split('</select>')[0];
         for (const option of body.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)) {
@@ -50,11 +52,22 @@ assert(!html.includes('All new devices default to disabled.'));
 assert(!html.includes("Selection uses that device's Jellyfin registration ID"));
 assert(!controls.ProcessingWidth && !controls.StreamWidth);
 assert(html.includes('<title>VSR Everywhere</title>'));
-assert(html.indexOf('id="RefreshVsrDevices"') < html.indexOf('id="EnableVsr"'));
 assert(html.indexOf('id="EnableVsr"') < html.indexOf('id="EnableFrameInterpolation"'));
-assert(html.indexOf('id="EnableFrameInterpolation"') < html.indexOf('id="ProcessingResolution"'));
-assert(html.indexOf('id="StreamResolution"') < html.indexOf('<details>'));
-assert(html.indexOf('<details>') < html.indexOf('id="NvencPreset"'));
+assert(html.indexOf('id="EnableFrameInterpolation"') < html.indexOf('id="EnableAutoHdr"'));
+assert(html.indexOf('id="EnableAutoHdr"') < html.indexOf('id="ProcessingResolution"'));
+assert(html.indexOf('id="StreamResolution"') < html.indexOf('id="RefreshVsrDevices"'));
+assert(html.indexOf('id="RefreshVsrDevices"') < html.indexOf('<details'));
+assert(html.indexOf('<details') < html.indexOf('id="NvencPreset"'));
+assert.equal((html.match(/<details class="vsr-group vsr-details"/g) || []).length, 4);
+assert(!html.includes('name="vsr-tuning"'), 'Invalid settings in different groups must be visible together');
+assert.equal((html.match(/id="EnableAutoHdr"/g) || []).length, 1);
+assert(!html.includes('Interpolation currently requires Windows.'));
+assert(!html.includes('Live TV'));
+assert(html.includes('prefers-reduced-motion'));
+assert(html.includes('forced-colors'));
+for (const key of ['Enabled', 'EnableVsr', 'EnableFrameInterpolation', 'EnableAutoHdr']) {
+    assert.match(html, new RegExp('id="' + key + '"[^>]+role="switch"'));
+}
 
 let config = {
     Enabled: true, EnableVsr: true, ProcessAbove800p: false, EnableAllDevices: false, Backend: 'nvidia', EnabledDeviceIds: ['device-1'],
@@ -69,17 +82,27 @@ let config = {
     EnableAutoHdr: false, EnableFrameInterpolation: true
 };
 const pluginId = '7ca129d0-7454-41c7-aad6-55250b1a7b5b';
-let updateReply = { currentVersion: '1.5.1', latestVersion: '1.5.1', canInstall: false, updateAvailable: false,
-    restartRequired: false, message: 'Up to date.', releaseUrl: 'https://github.com/TomSellecksMustache/VSR-Everywhere/releases/tag/v1.5.1' };
+let updateReply = { currentVersion: '1.5.2', latestVersion: '1.5.2', canInstall: false, updateAvailable: false,
+    restartRequired: false, message: 'Up to date.', releaseUrl: 'https://github.com/TomSellecksMustache/VSR-Everywhere/releases/tag/v1.5.2' };
 let updateError = null, installError = null, updateWait = null, updateChecks = 0, updateInstalls = 0;
+let configurationError = null, saveError = null, saveWait = null, saves = 0, deviceError = null;
+const errors = [];
 vm.runInNewContext(script, {
     document: { querySelector: () => controls.VsrEverywherePage, createElement: tag => new Element(tag) },
     ApiClient: {
-        getPluginConfiguration: async id => { assert.equal(id, pluginId); return structuredClone(config); },
-        updatePluginConfiguration: async (id, cfg) => { assert.equal(id, pluginId); config = structuredClone(cfg); return {}; },
+        getPluginConfiguration: async id => {
+            assert.equal(id, pluginId); if (configurationError) throw configurationError; return structuredClone(config);
+        },
+        updatePluginConfiguration: async (id, cfg) => {
+            assert.equal(id, pluginId); saves++; if (saveWait) await saveWait;
+            if (saveError) throw saveError; config = structuredClone(cfg); return {};
+        },
         getUrl: name => name,
         getJSON: async url => {
-            if (url === 'Devices') return { Items: [{ Id: 'device-1', Name: 'Living Room', AppName: 'Roku' }] };
+            if (url === 'Devices') {
+                if (deviceError) throw deviceError;
+                return { Items: [{ Id: 'device-1', Name: 'Living Room', AppName: 'Jellyfin' }] };
+            }
             assert.equal(url, 'VsrEverywhere/Updates'); updateChecks++;
             if (updateWait) await updateWait;
             if (updateError) throw updateError;
@@ -93,17 +116,57 @@ vm.runInNewContext(script, {
         }
     },
     Dashboard: { showLoadingMsg() {}, hideLoadingMsg() {}, processPluginConfigurationUpdateResult() {} },
-    console: { error(...args) { throw new Error(args.join(' ')); } }
+    console: { error(...args) { errors.push(args); } }
 });
 const load = () => controls.VsrEverywherePage.listeners.pageshow();
 const save = () => controls.VsrEverywhereForm.listeners.submit({ preventDefault() {} });
 (async () => {
+    assert.equal(controls.SaveVsrConfiguration.disabled, true);
+    await save();
+    assert.equal(saves, 0, 'Do not save before configuration has loaded');
     await load();
+    assert.equal(controls.SaveVsrConfiguration.disabled, false);
+    assert.equal(controls.VsrDevicePicker.hidden, false);
     assert.equal(controls.ProcessingResolution.value, '5120x2880');
     assert.equal(controls.StreamResolution.value, '3840x2160');
     const original = structuredClone(config);
     await save();
     assert.deepEqual(config, original, 'Opening and saving must retain the existing configuration');
+    assert(controls.VsrSaveStatus.textContent.startsWith('Saved.'));
+    const closedSection = { open: false };
+    controls.VsrEverywhereForm.listeners.invalid({ target: { closest: selector => {
+        assert.equal(selector, 'details'); return closedSection;
+    } } });
+    assert.equal(closedSection.open, true, 'Invalid fields must be exposed in their collapsed section');
+    assert.equal(controls.VsrSaveStatus.textContent, 'Check the highlighted setting.');
+    saveError = new Error('Save unavailable');
+    await save();
+    assert.deepEqual(config, original);
+    assert.equal(controls.SaveVsrConfiguration.disabled, false);
+    assert.equal(controls.VsrSaveStatus.textContent, 'Unable to save settings. Please retry.');
+    saveError = null;
+    let releaseSave;
+    saveWait = new Promise(resolve => { releaseSave = resolve; });
+    const pendingSave = save();
+    await new Promise(resolve => setImmediate(resolve));
+    const startedSaves = saves;
+    assert.equal(controls.SaveVsrConfiguration.disabled, true);
+    await save();
+    assert.equal(saves, startedSaves, 'Repeated saves must not overlap');
+    releaseSave(); await pendingSave; saveWait = null;
+    configurationError = new Error('Configuration unavailable');
+    await load();
+    assert.equal(controls.SaveVsrConfiguration.disabled, true);
+    await save();
+    assert.equal(saves, startedSaves, 'A failed reload must not leave stale settings writable');
+    configurationError = null;
+    deviceError = new Error('Devices unavailable');
+    await load();
+    assert(controls.VsrDevicesStatus.textContent.startsWith('Unable to load'));
+    await save();
+    assert.deepEqual(config, original, 'Failed device lookup must retain approvals and settings');
+    deviceError = null;
+    await load();
     for (const enabled of [false, true]) {
         controls.EnableVsr.checked = enabled;
         controls.EnableFrameInterpolation.checked = enabled;
@@ -159,6 +222,7 @@ const save = () => controls.VsrEverywhereForm.listeners.submit({ preventDefault(
     }
     controls.EnableAllDevices.checked = true;
     controls.EnableAllDevices.listeners.change();
+    assert.equal(controls.VsrDevicePicker.hidden, true);
     assert(controls.VsrDevicesList.children[0].children[0].checked);
     assert(controls.VsrDevicesList.children[0].children[0].disabled);
     await save(); await load();
@@ -166,6 +230,7 @@ const save = () => controls.VsrEverywhereForm.listeners.submit({ preventDefault(
     assert.deepEqual(config.EnabledDeviceIds, ['device-1']);
     controls.EnableAllDevices.checked = false;
     controls.EnableAllDevices.listeners.change();
+    assert.equal(controls.VsrDevicePicker.hidden, false);
     assert.equal(controls.VsrDevicesList.children[0].children[0].disabled, false);
     await save();
     assert.equal(config.EnableAllDevices, false);
@@ -202,11 +267,11 @@ const save = () => controls.VsrEverywhereForm.listeners.submit({ preventDefault(
     await checkUpdate();
     assert.equal(controls.VsrUpdateStatus.textContent, 'Up to date.');
     assert.equal(controls.InstallVsrUpdate.hidden, true);
-    updateReply = { ...updateReply, latestVersion: '1.5.1', canInstall: true, updateAvailable: true,
-        message: 'Version 1.5.1 is available.' };
+    updateReply = { ...updateReply, latestVersion: '1.5.2', canInstall: true, updateAvailable: true,
+        message: 'Version 1.5.2 is available.' };
     await checkUpdate();
     assert.equal(controls.InstallVsrUpdate.hidden, false);
-    assert.equal(controls.InstallVsrUpdate.textContent, 'Install 1.5.1');
+    assert.equal(controls.InstallVsrUpdate.textContent, 'Install 1.5.2');
     assert.equal(updateInstalls, 0, 'Checking must not install');
     updateError = { responseJSON: { message: 'GitHub is temporarily unavailable.' } };
     await checkUpdate();
@@ -236,5 +301,7 @@ const save = () => controls.VsrEverywhereForm.listeners.submit({ preventDefault(
     assert.equal(controls.InstallVsrUpdate.hidden, true);
     assert.equal(controls.VsrUpdateStatus.textContent, updateReply.message);
     assert.deepEqual(config, savedSettings, 'Update controls must not modify playback/device settings');
+    assert.equal(errors.length, 3, 'Only the three deliberately failed requests should be logged');
+    console.log('PASS: grouped settings, primary feature switches, safe reload/save failures, duplicate-save prevention and accessible invalid fields.');
     console.log('PASS: manual update checks, explicit installation, disabled duplicate clicks, failed-check/install recovery, restart status and unchanged settings.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

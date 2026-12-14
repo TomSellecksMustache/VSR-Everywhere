@@ -2,6 +2,14 @@
 import time
 
 
+def validate_hardware(args, cuda):
+    """Fail before playback preview for GPUs known to lack frame generation."""
+    if args.frame_interpolation and cuda.get_device_capability(0) < (8, 9):
+        raise RuntimeError('NVIDIA interpolation requires Ada/Blackwell hardware (RTX 40/50 series), '
+                           'or Hopper on Linux. Disable Interpolation to retain VSR and optional Auto HDR '
+                           'on older supported GPUs.')
+
+
 def unpack_hdr(packed):
     """NVIDIA TrueHDR's RGB10A2 output contains PQ-encoded BT.2020 RGB."""
     import torch
